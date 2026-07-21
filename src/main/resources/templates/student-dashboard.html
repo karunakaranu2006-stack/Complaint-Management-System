@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - DSU CMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .navbar { background: linear-gradient(135deg, #0d6efd, #0dcaf0) !important; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+        .table-hover tbody tr:hover { background-color: rgba(13, 110, 253, 0.05); transition: background-color 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #0d6efd, #0dcaf0); border: none; border-radius: 8px; }
+        .btn-primary:hover { background: linear-gradient(135deg, #0b5ed7, #0bacbe); box-shadow: 0 5px 15px rgba(13,110,253,0.3); }
+        .badge { font-weight: 600; padding: 0.5em 0.8em; border-radius: 6px; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Student Dashboard</a>
+            <div class="d-flex text-white align-items-center">
+                <span class="me-3" th:text="${student.fullName}">Student Name</span>
+                <a href="/logout" class="btn btn-sm btn-light">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- New Complaint Form -->
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Register New Complaint</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/student/complaint}" method="POST" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label class="form-label">Title</label>
+                                <input type="text" name="title" class="form-control" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select name="category" class="form-select" required>
+                                        <option value="Hostel">Hostel</option>
+                                        <option value="Transport">Transport</option>
+                                        <option value="WiFi">WiFi</option>
+                                        <option value="Classroom">Classroom</option>
+                                        <option value="Examination">Examination</option>
+                                        <option value="Cafeteria">Cafeteria</option>
+                                        <option value="Library">Library</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Priority</label>
+                                    <select name="priority" class="form-select" required>
+                                        <option value="Low">Low</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea name="description" class="form-control" rows="4" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Proof Image (Optional)</label>
+                                <input type="file" name="imageFile" class="form-control" accept="image/*">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Submit Complaint</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaint History -->
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">My Complaints</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Title</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Proof</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="c : ${complaints}">
+                                        <td th:text="${c.id}"></td>
+                                        <td>
+                                            <div class="fw-bold" th:text="${c.title}"></div>
+                                            <div class="small text-muted" th:text="${c.category}"></div>
+                                        </td>
+                                        <td>
+                                            <span th:if="${c.priority == 'Low'}" class="badge bg-secondary">Low</span>
+                                            <span th:if="${c.priority == 'Medium'}" class="badge bg-warning text-dark">Medium</span>
+                                            <span th:if="${c.priority == 'High'}" class="badge bg-danger">High</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${c.status == 'Pending'}" class="badge bg-warning">Pending</span>
+                                            <span th:if="${c.status == 'In Progress'}" class="badge bg-info">In Progress</span>
+                                            <span th:if="${c.status == 'Resolved'}" class="badge bg-success">Resolved</span>
+                                            <span th:if="${c.status == 'Rejected'}" class="badge bg-danger">Rejected</span>
+                                        </td>
+                                        <td th:text="${#temporals.format(c.createdDate, 'dd-MM-yyyy HH:mm')}">Date</td>
+                                        <td>
+                                            <button type="button" th:if="${c.proofImage != null}" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" th:data-bs-target="'#imageModal' + ${c.id}">View</button>
+                                            <span th:unless="${c.proofImage != null}" class="text-muted small">None</span>
+                                        </td>
+                                        <td>
+                                            <a th:if="${c.status == 'Pending'}" th:href="@{/student/complaint/delete/{id}(id=${c.id})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this complaint?');">Delete</a>
+                                            <button type="button" th:if="${c.status == 'Pending'}" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" th:data-bs-target="'#editModal' + ${c.id}">Edit</button>
+                                        </td>
+
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(complaints)}">
+                                        <td colspan="6" class="text-center py-4">No complaints registered yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modals -->
+    <div th:each="c : ${complaints}">
+        <!-- Edit Modal -->
+        <div class="modal fade" th:id="'editModal' + ${c.id}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/student/complaint/update/{id}(id=${c.id})}" method="POST">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Complaint</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Title</label>
+                                <input type="text" name="title" class="form-control" th:value="${c.title}" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select name="category" class="form-select" required>
+                                        <option value="Hostel" th:selected="${c.category == 'Hostel'}">Hostel</option>
+                                        <option value="Transport" th:selected="${c.category == 'Transport'}">Transport</option>
+                                        <option value="WiFi" th:selected="${c.category == 'WiFi'}">WiFi</option>
+                                        <option value="Classroom" th:selected="${c.category == 'Classroom'}">Classroom</option>
+                                        <option value="Others" th:selected="${c.category == 'Others'}">Others</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Priority</label>
+                                    <select name="priority" class="form-select" required>
+                                        <option value="Low" th:selected="${c.priority == 'Low'}">Low</option>
+                                        <option value="Medium" th:selected="${c.priority == 'Medium'}">Medium</option>
+                                        <option value="High" th:selected="${c.priority == 'High'}">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea name="description" class="form-control" rows="4" required th:text="${c.description}"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Modal -->
+        <div th:if="${c.proofImage != null}" class="modal fade" th:id="'imageModal' + ${c.id}" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Proof Image</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img th:src="${c.proofImage}" class="img-fluid rounded shadow-sm" alt="Proof Image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

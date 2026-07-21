@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Faculties - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .navbar { background: linear-gradient(135deg, #212529, #495057) !important; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .modal-content { border-radius: 16px; border: none; }
+        .modal-header { background: linear-gradient(135deg, #0d6efd, #0b5ed7); border-radius: 16px 16px 0 0; }
+        .form-control, .form-select { border-radius: 8px; }
+        .btn-register { background: linear-gradient(135deg, #0d6efd, #0b5ed7); border: none; border-radius: 8px; }
+        .btn-register:hover { background: linear-gradient(135deg, #0b5ed7, #0a58ca); box-shadow: 0 4px 12px rgba(13,110,253,0.3); }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/admin/dashboard">Complaints</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/students">Students</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin/faculties">Faculties</a></li>
+                </ul>
+                <div class="d-flex text-white align-items-center">
+                    <a href="/logout" class="btn btn-sm btn-outline-light">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <!-- Success / Error Alerts -->
+        <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${successMsg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${errorMsg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Registered Faculties</h5>
+                <!-- Register Faculty Button -->
+                <button type="button" class="btn btn-primary btn-register"
+                        data-bs-toggle="modal" data-bs-target="#registerFacultyModal">
+                    <i class="bi bi-person-plus-fill me-1"></i> Register Faculty
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Phone</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="f : ${faculties}">
+                                <td th:text="${f.id}"></td>
+                                <td th:text="${f.fullName}"></td>
+                                <td th:text="${f.email}"></td>
+                                <td th:text="${f.department}"></td>
+                                <td th:text="${f.designation}"></td>
+                                <td th:text="${f.phone}"></td>
+                                <td>
+                                    <a th:href="@{/admin/faculty/delete/{id}(id=${f.id})}" class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('Delete this faculty and all their complaints?');">Remove</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(faculties)}">
+                                <td colspan="7" class="text-center py-4 text-muted">No faculties registered yet. Click <strong>Register Faculty</strong> to add one.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Faculty Modal -->
+    <div class="modal fade" id="registerFacultyModal" tabindex="-1" aria-labelledby="registerFacultyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header text-white">
+                    <h5 class="modal-title fw-bold" id="registerFacultyModalLabel">&#128100; Register New Faculty</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form th:action="@{/admin/faculty/register}" method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" name="fullName" class="form-control" placeholder="e.g. Dr. Rajesh Kumar" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" name="email" class="form-control" placeholder="faculty@dsu.edu.in" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+                                <select name="department" class="form-select" required>
+                                    <option value="">Select Department</option>
+                                    <option value="Law">Law</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Allied Health and Science">Allied Health and Science</option>
+                                    <option value="Nursing">Nursing</option>
+                                    <option value="Arts and Science">Arts and Science</option>
+                                    <option value="MBBS">MBBS</option>
+                                    <option value="Management Studies">Management Studies</option>
+                                    <option value="Agriculture">Agriculture</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Designation <span class="text-danger">*</span></label>
+                                <select name="designation" class="form-select" required>
+                                    <option value="Professor">Professor</option>
+                                    <option value="Associate Professor">Associate Professor</option>
+                                    <option value="Assistant Professor">Assistant Professor</option>
+                                    <option value="Lecturer">Lecturer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                                <input type="tel" name="phone" class="form-control" placeholder="e.g. 9876543210" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                                <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters" required minlength="6">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-register px-4">Register Faculty</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Auto-open modal if there was a registration error -->
+    <script th:if="${errorMsg}">
+        var modal = new bootstrap.Modal(document.getElementById('registerFacultyModal'));
+        modal.show();
+    </script>
+</body>
+</html>

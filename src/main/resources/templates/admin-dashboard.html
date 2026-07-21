@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - DSU CMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .navbar { background: linear-gradient(135deg, #212529, #495057) !important; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+        .table-hover tbody tr:hover { background-color: rgba(33, 37, 41, 0.05); transition: background-color 0.3s; }
+        .badge { font-weight: 600; padding: 0.5em 0.8em; border-radius: 6px; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Portal</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="/admin/dashboard">Complaints</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/students">Students</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/faculties">Faculties</a></li>
+                </ul>
+                <div class="d-flex text-white align-items-center">
+                    <a href="/logout" class="btn btn-sm btn-outline-light">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4 px-4">
+        <!-- Stats Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white text-center py-3">
+                    <h3>[[${totalComplaints}]]</h3>
+                    <div>Total Complaints</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white text-center py-3">
+                    <h3>[[${pendingComplaints}]]</h3>
+                    <div>Pending</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white text-center py-3">
+                    <h3>[[${inProgressComplaints}]]</h3>
+                    <div>In Progress</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white text-center py-3">
+                    <h3>[[${resolvedComplaints}]]</h3>
+                    <div>Resolved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaints Table -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0">Manage Complaints</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Complainant Info</th>
+                                <th>Complaint Details</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${complaints}">
+                                <td th:text="${c.id}"></td>
+                                <td>
+                                    <div th:if="${c.student != null}">
+                                        <div class="fw-bold text-primary" th:text="${c.student.fullName + ' (Student)'}"></div>
+                                        <div class="small text-muted" th:text="${c.student.department + ' - Year ' + c.student.year}"></div>
+                                    </div>
+                                    <div th:if="${c.faculty != null}">
+                                        <div class="fw-bold text-success" th:text="${c.faculty.fullName + ' (Faculty)'}"></div>
+                                        <div class="small text-muted" th:text="${c.faculty.department + ' - ' + c.faculty.designation}"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold" th:text="${c.title}"></div>
+                                    <div class="small text-muted">
+                                        <span class="badge bg-danger me-1" th:if="${c.priority == 'High'}">High</span>
+                                        <span class="badge bg-warning text-dark me-1" th:if="${c.priority == 'Medium'}">Medium</span>
+                                        <span class="badge bg-secondary me-1" th:if="${c.priority == 'Low'}">Low</span>
+                                        <span th:text="${c.category}"></span>
+                                    </div>
+                                    <div class="small mt-1" th:text="${c.description}"></div>
+                                </td>
+                                <td>
+                                    <span th:if="${c.status == 'Pending'}" class="badge bg-warning">Pending</span>
+                                    <span th:if="${c.status == 'In Progress'}" class="badge bg-info">In Progress</span>
+                                    <span th:if="${c.status == 'Resolved'}" class="badge bg-success">Resolved</span>
+                                    <span th:if="${c.status == 'Rejected'}" class="badge bg-danger">Rejected</span>
+                                </td>
+                                <td class="small" th:text="${#temporals.format(c.createdDate, 'dd-MM-yyyy HH:mm')}"></td>
+                                <td>
+                                    <form th:action="@{/admin/complaint/{id}/status(id=${c.id})}" method="POST" class="d-flex gap-2">
+                                        <select name="status" class="form-select form-select-sm" style="width: 130px;">
+                                            <option value="Pending" th:selected="${c.status == 'Pending'}">Pending</option>
+                                            <option value="In Progress" th:selected="${c.status == 'In Progress'}">In Progress</option>
+                                            <option value="Resolved" th:selected="${c.status == 'Resolved'}">Resolved</option>
+                                            <option value="Rejected" th:selected="${c.status == 'Rejected'}">Rejected</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(complaints)}">
+                                <td colspan="6" class="text-center py-4">No complaints found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

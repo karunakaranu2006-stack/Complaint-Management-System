@@ -1,6 +1,6 @@
 # Complaint Management System (DSU)
 
-A full-stack web application developed for Dhanalakshmi Srinivasan University (DSU) to manage and resolve student complaints efficiently. 
+A full-stack web application developed for Dhanalakshmi Srinivasan University (DSU) to manage and resolve student complaints efficiently. The project was designed and developed with the assistance of AI tools for code generation, debugging, and productivity enhancement.
 
 ## Project Overview
 

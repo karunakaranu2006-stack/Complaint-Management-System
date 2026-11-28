@@ -9,7 +9,7 @@ The Complaint Management System is a centralized platform designed to streamline
 ## Technologies Used
 
 - **Backend:** Java 17, Spring Boot 3, Spring MVC
-- **Database:** MySQL, Spring Data JPA, Hibernate
+- **Database:** H2 Database, Spring Data JPA, Hibernate
 - **Security:** BCrypt for password encryption
 - **Frontend:** HTML5, CSS3, JavaScript, Thymeleaf, Bootstrap 5
 - **Build Tool:** Maven
